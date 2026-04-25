@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rinjani60">
+<meta name="theme-color" content="#0f0f0f">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Rinjani 60K</title>
+<style>
+:root{--bg:#0f0f0f;--bg2:#1a1a1a;--bg3:#242424;--bd:rgba(255,255,255,0.1);--t:#f0f0f0;--t2:#a0a0a0;--t3:#555;--green:#4CAF50;--gbg:rgba(76,175,80,0.15);--amber:#FF9800;--abg:rgba(255,152,0,0.15);--red:#f44336;--rbg:rgba(244,67,54,0.15);--blue:#64B5F6;--bbg:rgba(100,181,246,0.15);--purple:#CE93D8;--pbg:rgba(206,147,216,0.15);--teal:#4DB6AC;--tbg:rgba(77,182,172,0.15)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+body{background:var(--bg);color:var(--t);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:15px;line-height:1.5;overscroll-behavior:none}
+.header{background:var(--bg2);padding:12px 16px 0;border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:100}
+.header-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.htitle{font-size:16px;font-weight:700}
+.hsub{font-size:11px;color:var(--t3);margin-top:1px}
+.elapsed{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--amber);line-height:1}
+.elabel{font-size:10px;color:var(--t3);text-align:right}
+.nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nb{flex-shrink:0;padding:7px 14px;border-radius:20px;font-size:13px;font-weight:600;border:1px solid var(--bd);background:transparent;color:var(--t2);cursor:pointer}
+.nb.active{background:var(--t);color:var(--bg)}
+.page{display:none;padding:12px 14px 80px}
+.page.show{display:block}
+.stitle{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--t3);margin:16px 0 8px}
+.card{background:var(--bg2);border-radius:12px;padding:14px;margin-bottom:10px;border:1px solid var(--bd)}
+.bdg{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;margin-left:5px;vertical-align:middle}
+.bg{background:var(--gbg);color:var(--green)}
+.ba{background:var(--abg);color:var(--amber)}
+.br{background:var(--rbg);color:var(--red)}
+.bb{background:var(--bbg);color:var(--blue)}
+.bp{background:var(--pbg);color:var(--purple)}
+
+/* TIMER */
+.bigtime{font-size:56px;font-weight:800;font-variant-numeric:tabular-nums;text-align:center;color:var(--amber);padding:16px 0 12px;letter-spacing:-2px}
+.tbtns{display:flex;gap:8px;margin-bottom:14px}
+.tbtns button{flex:1;padding:13px;border-radius:10px;font-size:14px;font-weight:700;border:1px solid var(--bd);cursor:pointer;transition:all .15s}
+.bstart{background:var(--gbg);color:var(--green);border-color:var(--green)}
+.bstop{background:var(--rbg);color:var(--red);border-color:var(--red)}
+.breset{background:var(--bg3);color:var(--t2)}
+.fuelbox{text-align:center;padding:14px}
+.fcount{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--teal)}
+.flabel{font-size:13px;color:var(--t2);margin-top:4px}
+.fbtn{width:100%;padding:13px;border-radius:10px;font-size:14px;font-weight:700;border:2px solid var(--teal);background:var(--tbg);color:var(--teal);cursor:pointer;margin-top:10px}
+.cpgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.cpc{background:var(--bg3);border-radius:8px;padding:8px 4px;text-align:center;border:1px solid var(--bd);cursor:pointer;transition:all .15s}
+.cpc.cur{border-color:var(--amber);background:var(--abg)}
+.cpc.pass{border-color:var(--green);background:var(--gbg);opacity:.6}
+.cpc .ckm{font-size:12px;font-weight:700}
+.cpc .cnm{font-size:10px;color:var(--t3);margin-top:1px}
+.infobox{border-radius:10px;padding:11px 13px;margin-bottom:10px;border:1px solid}
+.ib-teal{background:var(--tbg);border-color:var(--teal)}
+.ib-teal p{font-size:13px;color:var(--teal);line-height:1.6}
+.ib-red{background:var(--rbg);border-color:var(--red)}
+.ib-red p{font-size:13px;color:var(--red);line-height:1.6;font-weight:500}
+.ib-purple{background:var(--pbg);border-color:var(--purple)}
+.ib-purple p{font-size:13px;color:var(--purple);line-height:1.6}
+.corow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--bd)}
+.corow:last-child{border-bottom:none}
+.coname{font-size:14px}
+.cotime{font-size:14px;font-weight:700;color:var(--red)}
+
+/* POS */
+.positem{display:flex;gap:11px;padding:12px 0;border-bottom:1px solid var(--bd);align-items:flex-start}
+.positem:last-child{border-bottom:none}
+.pdot{width:11px;height:11px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.pleft{min-width:54px}
+.pkm{font-size:14px;font-weight:700}
+.pelev{font-size:11px;color:var(--t3)}
+.pname{font-size:15px;font-weight:700}
+.pdet{font-size:13px;color:var(--t2);margin-top:3px;line-height:1.5}
+.pfuel{font-size:12px;color:#a0cfcb;margin-top:7px;background:rgba(77,182,172,0.08);border-radius:8px;padding:8px 10px;line-height:1.6;border-left:3px solid var(--teal)}
+.pcut{font-size:12px;font-weight:700;color:var(--red);background:var(--rbg);border-radius:6px;padding:5px 10px;margin-top:6px}
+.pdrop{font-size:12px;color:var(--purple);background:var(--pbg);border-radius:6px;padding:8px 10px;margin-top:6px;line-height:1.6;border-left:3px solid var(--purple)}
+
+/* FUELING */
+.irow{display:flex;justify-content:space-between;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--bd)}
+.irow:last-child{border-bottom:none}
+.iname{font-size:14px;font-weight:600}
+.idet{font-size:12px;color:var(--t3);margin-top:2px}
+.iamt{font-size:14px;font-weight:700;color:var(--amber);text-align:right;flex-shrink:0;margin-left:8px}
+.fazedot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:6px}
+.fazename{font-size:14px;font-weight:600}
+.fazedesc{font-size:13px;color:var(--t2);margin-top:3px;line-height:1.5}
+
+/* TIPS */
+.tipitem{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--bd);align-items:flex-start}
+.tipitem:last-child{border-bottom:none}
+.tipicon{width:34px;height:34px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:18px}
+.tipname{font-size:14px;font-weight:600}
+.tipsub{font-size:12px;color:var(--t2);margin-top:2px;line-height:1.5}
+
+/* CHECKLIST */
+.clitem{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--bd);align-items:center;cursor:pointer;user-select:none}
+.clitem:last-child{border-bottom:none}
+.cbox{width:24px;height:24px;border-radius:6px;border:2px solid var(--bd);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.cbox.on{background:var(--green);border-color:var(--green)}
+.cbox.on::after{content:'';display:block;width:5px;height:9px;border:2.5px solid #fff;border-top:none;border-left:none;transform:rotate(45deg) translate(-1px,-1px)}
+.ctext{font-size:14px;transition:color .15s;line-height:1.4}
+.ctext.done{color:var(--t3);text-decoration:line-through}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="htitle">Rinjani Ultra 60K</div>
+      <div class="hsub">30 Apr 2026 · Start 00:01 WITA · EG 5.493m</div>
+    </div>
+    <div style="text-align:right">
+      <div class="elapsed" id="htime">00:00:00</div>
+      <div class="elabel">elapsed</div>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="nb active" onclick="go('timer',this)">Timer</button>
+    <button class="nb" onclick="go('pos',this)">Rute</button>
+    <button class="nb" onclick="go('fuel',this)">Fueling</button>
+    <button class="nb" onclick="go('tips',this)">Tips</button>
+    <button class="nb" onclick="go('bag',this)">Drop Bag</button>
+  </div>
+</div>
+
+<!-- TIMER -->
+<div class="page show" id="page-timer">
+  <div class="bigtime" id="mtime">00:00:00</div>
+  <div class="tbtns">
+    <button class="bstart" id="bstart" onclick="startT()">START RACE</button>
+    <button class="bstop" id="bstop" onclick="stopT()" style="display:none">PAUSE</button>
+    <button class="breset" onclick="resetT()">Reset</button>
+  </div>
+
+  <div class="stitle">Fuel reminder</div>
+  <div class="card">
+    <div class="fuelbox">
+      <div class="flabel">Minum dalam</div>
+      <div class="fcount" id="fcnt">25:00</div>
+      <div class="flabel" id="fstat">Teguk kecil tiap 25 menit</div>
+      <button class="fbtn" onclick="resetFuel()">Sudah minum — reset</button>
+    </div>
+  </div>
+
+  <div class="stitle">Tap saat tiba di pos</div>
+  <div class="cpgrid">
+    <div class="cpc" id="cp0" onclick="markCP(0)"><div class="ckm">KM 0</div><div class="cnm">Start</div></div>
+    <div class="cpc" id="cp11" onclick="markCP(11)"><div class="ckm">KM 11</div><div class="cnm">W1</div></div>
+    <div class="cpc" id="cp18" onclick="markCP(18)"><div class="ckm">KM 18</div><div class="cnm">W2 ⚠</div></div>
+    <div class="cpc" id="cp22" onclick="markCP(22)"><div class="ckm">KM 22.5</div><div class="cnm">Summit</div></div>
+    <div class="cpc" id="cp27" onclick="markCP(27)"><div class="ckm">KM 27</div><div class="cnm">W2 Balik</div></div>
+    <div class="cpc" id="cp31" onclick="markCP(31)"><div class="ckm">KM 31.5</div><div class="cnm">W3</div></div>
+    <div class="cpc" id="cp38" onclick="markCP(38)"><div class="ckm">KM 38</div><div class="cnm">W4 Drop</div></div>
+    <div class="cpc" id="cp50" onclick="markCP(50)"><div class="ckm">KM 50.5</div><div class="cnm">W5</div></div>
+  </div>
+
+  <div class="infobox ib-teal" id="cpinfo" style="display:none">
+    <p id="cptext"></p>
+  </div>
+
+  <div class="stitle">Cut off</div>
+  <div class="card">
+    <div class="corow"><div class="coname">W2 Sembalun Rim KM 18</div><div class="cotime">10:00 WITA</div></div>
+    <div class="corow"><div class="coname">Finish Sembalun KM 60.5</div><div class="cotime">21:00 WITA</div></div>
+  </div>
+
+  <div class="stitle">Estimasi waktu (start 00:01)</div>
+  <div class="card">
+    <div class="corow"><div class="coname">KM 11 W1</div><div style="font-size:13px;color:var(--t2)">03:00–03:30</div></div>
+    <div class="corow"><div class="coname">KM 18 W2 <span style="font-size:11px;color:var(--red)">(CO 10:00)</span></div><div style="font-size:13px;color:var(--t2)">06:00–07:00</div></div>
+    <div class="corow"><div class="coname">KM 22.5 Summit</div><div style="font-size:13px;color:var(--t2)">08:00–09:00</div></div>
+    <div class="corow"><div class="coname">KM 31.5 Drop Bag</div><div style="font-size:13px;color:var(--t2)">10:30–11:30</div></div>
+    <div class="corow"><div class="coname">KM 38 W4</div><div style="font-size:13px;color:var(--t2)">12:30–13:30</div></div>
+    <div class="corow"><div class="coname">KM 50.5 W5</div><div style="font-size:13px;color:var(--t2)">16:00–17:00</div></div>
+    <div class="corow"><div class="coname">KM 60.5 Finish <span style="font-size:11px;color:var(--red)">(CO 21:00)</span></div><div style="font-size:13px;color:var(--green);font-weight:700">18:30–20:00</div></div>
+  </div>
+</div>
+
+<!-- RUTE -->
+<div class="page" id="page-pos">
+  <div class="infobox ib-red">
+    <p>W2 cut off 10:00 WITA. Segmen W1→W2 (7 km naik 2.000m) adalah penentu utama lolos atau tidak.</p>
+  </div>
+  <div class="card">
+    <div class="positem">
+      <div class="pleft"><div class="pdot" style="background:var(--green)"></div><div class="pkm">KM 0</div><div class="pelev">600m</div></div>
+      <div><div class="pname">Start — Senaru <span class="bdg bg">00:01 WITA</span></div><div class="pdet">Tengah malam. 11 km ke W1. Tanjakan bertahap dari hutan.</div><div class="pfuel">Makan solid kecil sebelum start. Drink mix tiap 30 mnt. 1–2 kurma/jam. Isi kalori selagi perut masih segar.</div></div>
+    </div>
+    <div class="positem">
+      <div class="pleft"><div class="pdot" style="background:var(--amber)"></div><div class="pkm">KM 11</div><div class="pelev">2.618m</div></div>
+      <div><div class="pname">W1 — Senaru Rim</div><div class="pdet">7 km ke Sembalun Rim — tanjakan paling berat. Sudah di ketinggian.</div><div class="pfuel">ISI PENUH BOTOL. Shift ke cair-dominan. Makan dulu sebelum lanjut. Tunggu HR turun baru makan.</div></div>
+    </div>
+    <div class="positem">
+      <div class="pleft"><div class="pdot" style="background:var(--red)"></div><div class="pkm">KM 18</div><div class="pelev">2.650m</div></div>
+      <div><div class="pname">W2 — Sembalun Rim <span class="bdg br">CUT OFF</span></div><div class="pdet">4.5 km ke puncak 3.726m. Zona kritis gastritis + ketinggian.</div><div class="pcut">Cut off: 10:00 WITA — harus tiba sebelum 09:30 untuk aman</div><div class="pfuel">Isi botol. Makan kecil yang bisa masuk. Aktifkan permen jahe. Minum hangat kalau ada.</div></div>
+    </div>
+    <div class="positem">
+      <div class="pleft"><div class="pdot" style="background:var(--red)"></div><div class="pkm">KM 22.5</div><div class="pelev">3.726m</div></div>
+      <div><div class="pname">Summit — Rinjani <span class="bdg br">Zona mual</span></div><div class="pdet">Titik tertinggi. Nafsu makan hampir nol. Angin kencang, sangat dingin.</div><div class="pfuel">Minimal: 1 madu sachet + teguk drink mix tiap 20 mnt. Jangan paksa solid. Foto → langsung turun.</div></div>
+    </div>
+    <div class="positem">
+      <div class="pleft"><div class="pdot" style="background:var(--blue)"></div><div class="pkm">KM 27</div><div class="pelev">2.650m</div></div>
+      <div><div class="pname">W2 — Sembalun Rim (turun)</div><div class="pdet">Pencernaan mulai membaik saat turun.</div><div class="pfuel">Mulai solid ringan — wafer, kurma. Isi botol. 4.5 km lagi ke drop bag.</div></div>
+    </div>
+    <div class="positem">
+      <div class="pleft"><div class="pdot" style="background:var(--purple)"></div><div class="pkm">KM 31.5</div><div class="pelev">1.540m</div></div>
+      <div><div class="pname">W3 — Pos 2 Tengengean</div><div class="pdet">Titik paling strategis. Lambung nyaman di 1.540m.</div></div>
+    </div>
+    <div class="positem">
+      <div class="pleft"><div class="pdot" style="background:var(--blue)"></div><div class="pkm">KM 38</div><div class="pelev">1.000m</div></div>
+      <div><div class="pname">W4 — Bawak Nao <span class="bdg bp">DROP BAG</span></div><div class="pdet">Ketinggian terendah — pencernaan terbaik.</div><div class="pfuel">Makan solid normal. Jaga sodium — kram downhill panjang biasanya dari Na rendah.</div></div>
+    </div>
+    <div class="positem">
+      <div class="pleft"><div class="pdot" style="background:var(--amber)"></div><div class="pkm">KM 50.5</div><div class="pelev">1.160m</div></div>
+      <div><div class="pname">W5 — Desa Adat Bukit Selong</div><div class="pdet">12.5 km dari W4 — segmen terpanjang.</div><div class="pfuel">ISI BOTOL WAJIB. 10 km tersisa. Push untuk cut off.</div></div>
+    </div>
+    <div class="positem">
+      <div class="pleft"><div class="pdot" style="background:var(--green)"></div><div class="pkm">KM 60.5</div><div class="pelev">1.160m</div></div>
+      <div><div class="pname">FINISH — Sembalun <span class="bdg br">CO 21:00</span></div><div class="pdet">Target finish sebelum 20:00 WITA untuk buffer.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- FUELING -->
+<div class="page" id="page-fuel">
+  <div class="infobox ib-teal">
+    <p>Target 40–50g karbo/jam. Di ketinggian turunkan ke 30–40g. Gastritis: selalu encerkan lebih banyak, jangan terlalu pekat.</p>
+  </div>
+
+  <div class="stitle">Formula drink mix per botol 500ml</div>
+  <div class="card">
+    <div style="font-size:13px;font-weight:700;color:var(--t2);margin-bottom:8px">Formula dasar (siang / normal)</div>
+    <div class="irow"><div><div class="iname">Maltodekstrin</div><div class="idet">Karbo utama — lambung friendly</div></div><div class="iamt">25g</div></div>
+    <div class="irow"><div><div class="iname">Gula pasir</div><div class="idet">Glukosa:fruktosa alami</div></div><div class="iamt">10g</div></div>
+    <div class="irow"><div><div class="iname">Garam dapur</div><div class="idet">~200mg sodium</div></div><div class="iamt">0,5g</div></div>
+    <div class="irow"><div><div class="iname">Morton Lite / garam Himalaya</div><div class="idet">Kalium — cegah kram</div></div><div class="iamt">0,3g</div></div>
+    <div class="irow"><div><div class="iname">Madu murni</div><div class="idet">Buffer lambung + anti-inflamasi</div></div><div class="iamt">1 sdt</div></div>
+    <div class="irow"><div><div class="iname">Jahe bubuk</div><div class="idet">Anti-mual</div></div><div class="iamt">sejumput</div></div>
+    <div style="padding-top:10px;border-top:1px solid var(--bd);font-size:12px;color:var(--t2)">~42g karbo · ~161 kkal · ~300mg Na per botol</div>
+  </div>
+
+  <div class="card">
+    <div style="font-size:13px;font-weight:700;color:var(--t2);margin-bottom:8px">Variasi malam / puncak (hangat)</div>
+    <div class="irow"><div><div class="iname">Air hangat 40–50°C</div><div class="idet">Lebih mudah diserap saat dingin</div></div><div class="iamt">500ml</div></div>
+    <div class="irow"><div><div class="iname">Maltodekstrin</div></div><div class="iamt">20g</div></div>
+    <div class="irow"><div><div class="iname">Madu</div><div class="idet">Porsi lebih besar</div></div><div class="iamt">2 sdt</div></div>
+    <div class="irow"><div><div class="iname">Garam total</div></div><div class="iamt">0,8g</div></div>
+    <div class="irow"><div><div class="iname">Jahe bubuk</div><div class="idet">Perbanyak di ketinggian</div></div><div class="iamt">0,5–1g</div></div>
+    <div class="irow"><div><div class="iname">Kaldu blok ½ (opsional)</div><div class="idet">Tes dulu di latihan!</div></div><div class="iamt">½ blok</div></div>
+  </div>
+
+  <div class="stitle">Strategi per fase</div>
+  <div class="card">
+    <div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd)">
+      <div class="fazedot" style="background:var(--green)"></div>
+      <div><div class="fazename">KM 0–15 — Awal race</div><div class="fazedesc">60–75g karbo/jam. Solid masih oke. Isi kalori sebanyak mungkin — kesempatan terakhir sebelum ketinggian.</div></div>
+    </div>
+    <div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd)">
+      <div class="fazedot" style="background:var(--amber)"></div>
+      <div><div class="fazename">KM 15–35 — Tanjakan &gt;2.000m</div><div class="fazedesc">Shift ke gel + cair. Tiap 20–25 mnt porsi kecil. Kaldu di pos sangat membantu. Hindari solid berat.</div></div>
+    </div>
+    <div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd)">
+      <div class="fazedot" style="background:var(--red)"></div>
+      <div><div class="fazename">KM 35–45 — Zona puncak 3.726m</div><div class="fazedesc">Nafsu makan hilang — HARUS tetap masuk kalori. Gel, madu, drink mix hangat. Min 40g karbo/jam.</div></div>
+    </div>
+    <div style="display:flex;gap:10px;padding:8px 0">
+      <div class="fazedot" style="background:var(--blue)"></div>
+      <div><div class="fazename">KM 45–60 — Turun</div><div class="fazedesc">Pencernaan membaik. Kembali solid. Fokus garam + karbo untuk downhill panjang.</div></div>
+    </div>
+  </div>
+
+  <div class="stitle">Aman untuk gastritis</div>
+  <div class="card">
+    <div style="font-size:13px;color:var(--t2);line-height:2">Kurma · Pisang matang · Madu sachet · Wafer tipis · Nasi kepal kecil (KM 0–20) · Permen jahe</div>
+    <div style="border-top:1px solid var(--bd);margin-top:10px;padding-top:10px">
+      <div style="font-size:12px;color:var(--red);font-weight:700;margin-bottom:4px">Hindari:</div>
+      <div style="font-size:13px;color:var(--t2);line-height:2">Makanan berlemak · Protein bar padat · Produk susu · Minuman terlalu pekat · Kopi berlebih · Asam sitrat tinggi</div>
+    </div>
+  </div>
+</div>
+
+<!-- TIPS -->
+<div class="page" id="page-tips">
+  <div class="stitle">Anti-mual di ketinggian</div>
+  <div class="card">
+    <div class="tipitem"><div class="tipicon" style="background:var(--abg)">🫚</div><div><div class="tipname">Permen jahe — wajib saku</div><div class="tipsub">Aktifkan dari KM 18. Jahe terbukti efektif untuk altitude nausea. Simpan di saku depan.</div></div></div>
+    <div class="tipitem"><div class="tipicon" style="background:var(--tbg)">💧</div><div><div class="tipname">Sip kecil-kecil saat mual</div><div class="tipsub">Jangan teguk besar. Air dingin sedikit-sedikit bisa stabilkan lambung.</div></div></div>
+    <div class="tipitem"><div class="tipicon" style="background:var(--bbg)">🌬️</div><div><div class="tipname">Napas dalam dulu sebelum makan</div><div class="tipsub">Turunkan HR sebelum makan. Jangan makan sambil mendaki tanjakan berat.</div></div></div>
+    <div class="tipitem"><div class="tipicon" style="background:var(--rbg)">⚡</div><div><div class="tipname">Elektrolit cukup selalu</div><div class="tipsub">Hyponatremia (Na rendah) juga bikin mual. Sodium harus ada di tiap botol.</div></div></div>
+  </div>
+
+  <div class="stitle">Kunci finish</div>
+  <div class="card">
+    <div class="tipitem"><div><div class="tipname">W1→W2 = penentu race</div><div class="tipsub">Tanjakan 2.000m dalam 7 km. Jaga pace, jangan overpace di awal meski masih segar.</div></div></div>
+    <div class="tipitem"><div><div class="tipname">Drop bag W3 = reset point</div><div class="tipsub">Istirahat 10–15 mnt. Makan sungguhan. Jendela terbaik refuel sebelum 29 km terakhir.</div></div></div>
+    <div class="tipitem"><div><div class="tipname">Summit — masuk, foto, keluar</div><div class="tipsub">Jangan berlama-lama di 3.726m. Dingin + angin mempercepat hipotermia saat berhenti.</div></div></div>
+    <div class="tipitem"><div><div class="tipname">Downhill butuh kalori juga</div><div class="tipsub">Kram KM 45–55 biasanya dari defisit kalori + sodium. Tetap makan saat turun.</div></div></div>
+    <div class="tipitem"><div><div class="tipname">Antasida siap di saku</div><div class="tipsub">Bukan di tas — di saku langsung. Jangan tunggu sampai maag flare parah.</div></div></div>
+  </div>
+
+  <div class="stitle">Tanda bahaya — harus berhenti</div>
+  <div class="card" style="border-color:var(--red)">
+    <div style="font-size:13px;color:var(--t2);line-height:2.1">Muntah tidak berhenti &gt;20 mnt · Pusing berat + disorientasi · Nyeri dada / sesak napas · Menggigil tidak bisa berhenti · Nyeri maag sangat parah</div>
+  </div>
+</div>
+
+<!-- DROP BAG -->
+<div class="page" id="page-bag">
+  <div class="infobox ib-purple">
+    <p>Drop bag dikirim ke W4 Bawak Nao KM 38 (1.000m). Kemas sebelum berangkat ke Lombok. Tap untuk centang.</p>
+  </div>
+
+  <div class="stitle">Fueling & nutrisi</div>
+  <div class="card">
+    <div class="clitem" onclick="chk(this)"><div class="cbox"></div><div class="ctext">Maltodekstrin ~400g (pre-mix ziplock, 6–8 porsi)</div></div>
+    <div class="clitem" onclick="chk(this)"><div class="cbox"></div><div class="ctext">Gula pasir ~100g</div></div>
+    <div class="clitem" onclick="chk(this)"><div class="cbox"></div><div class="ctext">Garam dapur + Morton Lite Salt</div></div>
+    <div class="clitem" onclick="chk(this)"><div class="cbox"></div><div class="ctext">Madu sachet 10–12 buah</div></div>
+    <div class="clitem" onclick="chk(this)"><div class="cbox"></div><div class="ctext">Jahe bubuk + permen jahe cadangan</div></div>
+    <div class="clitem" onclick="chk(this)"><div class="cbox"></div><div class="ctext">Nasi / makanan solid favorit</div></div>
+    <div class="clitem" onclick="chk(this)"><div class="cbox"></div><div class="ctext">Kurma / pisang / wafer</div></div>
+  </div>
+
+  <div class="stitle">Perlengkapan</div>
+  <div class="card">
+    <div class="clitem" onclick="chk(this)"><div class="cbox"></div><div class="ctext">Baju kering cadangan</div></div>
+    <div class="clitem" onclick="chk(this)"><div class="cbox"></div><div class="ctext">Kaos kaki ganti</div></div>
+    <div class="clitem" onclick="chk(this)"><div class="cbox"></div><div class="ctext">Baterai headlamp cadangan / powerbank</div></div>
+    <div class="clitem" onclick="chk(this)"><div class="cbox"></div><div class="ctext">Blister care / plester</div></div>
+    <div class="clitem" onclick="chk(this)"><div class="cbox"></div><div class="ctext">Antasida (bukan aspirin)</div></div>
+    <div class="clitem" onclick="chk(this)"><div class="cbox"></div><div class="ctext">Ibuprofen / painkiller</div></div>
+  </div>
+
+  <div class="stitle">Sebelum start</div>
+  <div class="card">
+    <div class="clitem" onclick="chk(this)"><div class="cbox"></div><div class="ctext">Makan 2 jam sebelum start — karbo, tidak berat</div></div>
+    <div class="clitem" onclick="chk(this)"><div class="cbox"></div><div class="ctext">Botol sudah diisi drink mix formula dasar</div></div>
+    <div class="clitem" onclick="chk(this)"><div class="cbox"></div><div class="ctext">Permen jahe di saku depan</div></div>
+    <div class="clitem" onclick="chk(this)"><div class="cbox"></div><div class="ctext">Antasida di saku — bukan di tas</div></div>
+    <div class="clitem" onclick="chk(this)"><div class="cbox"></div><div class="ctext">Headlamp nyala + backup baterai</div></div>
+    <div class="clitem" onclick="chk(this)"><div class="cbox"></div><div class="ctext">Nomor BIB terpasang</div></div>
+    <div class="clitem" onclick="chk(this)"><div class="cbox"></div><div class="ctext">GPS watch / HP terisi penuh</div></div>
+  </div>
+</div>
+
+<script>
+if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
+
+let iv=null,st=null,el=0,run=false;
+let fiv=null,fs=1500,frun=false;
+let curCP=null;
+
+const cpMsg={
+  0:{t:"Start 00:01! Pace santai. Makan solid sekarang — perut masih segar.",c:"var(--green)"},
+  11:{t:"W1 Senaru Rim 2.618m. ISI PENUH BOTOL. Makan dulu sebelum tanjakan berat berikutnya.",c:"var(--amber)"},
+  18:{t:"W2 Sembalun Rim — cek waktu! Harus tiba sebelum 09:30 WITA. Aktifkan permen jahe sekarang.",c:"var(--red)"},
+  22:{t:"SUMMIT 3.726m! Madu sachet, teguk drink mix. Foto → TURUN segera, jangan berlama-lama.",c:"var(--red)"},
+  27:{t:"W2 Balik — pencernaan mulai membaik. Solid ringan oke. 4.5 km ke drop bag!",c:"var(--blue)"},
+  31:{t:"W3 Tengengean. Isi botol, makan ringan. 6.5 km lagi ke drop bag W4!",c:"var(--blue)"},
+  38:{t:"DROP BAG! W4 Bawak Nao 1.000m. Istirahat 10–15 mnt. Makan sungguhan. Ganti baju. Cek blister!",c:"var(--purple)"},
+  50:{t:"W5 Bukit Selong — ISI BOTOL. 10 km lagi ke finish. Push!",c:"var(--amber)"}
+};
+
+function fmt(ms){const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sc=s%60;return[h,m,sc].map(x=>String(x).padStart(2,'0')).join(':')}
+function fmtF(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+
+function startT(){
+  if(run)return;run=true;st=Date.now()-el;
+  iv=setInterval(()=>{el=Date.now()-st;const t=fmt(el);document.getElementById('mtime').textContent=t;document.getElementById('htime').textContent=t;},500);
+  document.getElementById('bstart').style.display='none';
+  document.getElementById('bstop').style.display='block';
+  frun=true;startFuel();
+}
+function stopT(){
+  run=false;frun=false;clearInterval(iv);clearInterval(fiv);
+  document.getElementById('bstart').textContent='LANJUT';
+  document.getElementById('bstart').style.display='block';
+  document.getElementById('bstop').style.display='none';
+}
+function resetT(){
+  stopT();el=0;
+  document.getElementById('mtime').textContent='00:00:00';
+  document.getElementById('htime').textContent='00:00:00';
+  document.getElementById('bstart').textContent='START RACE';
+  document.getElementById('cpinfo').style.display='none';
+  document.querySelectorAll('.cpc').forEach(c=>c.className='cpc');
+  curCP=null;resetFuel();
+}
+function startFuel(){
+  clearInterval(fiv);
+  fiv=setInterval(()=>{
+    if(!run)return;
+    fs=Math.max(0,fs-1);
+    document.getElementById('fcnt').textContent=fmtF(fs);
+    if(fs===0){document.getElementById('fstat').textContent='WAKTUNYA MINUM SEKARANG!';document.getElementById('fcnt').style.color='var(--red)';}
+  },1000);
+}
+function resetFuel(){
+  clearInterval(fiv);fs=1500;
+  document.getElementById('fcnt').textContent='25:00';
+  document.getElementById('fcnt').style.color='var(--teal)';
+  document.getElementById('fstat').textContent='Teguk kecil tiap 25 menit';
+  if(run){frun=true;startFuel();}
+}
+function markCP(km){
+  if(curCP!==null){const p=document.getElementById('cp'+curCP);if(p)p.className='cpc pass';}
+  const c=document.getElementById('cp'+km);if(c)c.className='cpc cur';
+  curCP=km;
+  const m=cpMsg[km];
+  if(m){
+    const b=document.getElementById('cpinfo'),tx=document.getElementById('cptext');
+    b.style.display='block';b.style.borderColor=m.c;b.style.background=m.c.replace('var(','').replace(')','');
+    b.className='infobox';b.style.background='rgba(0,0,0,0.2)';b.style.borderColor=m.c;
+    tx.textContent=m.t;tx.style.color=m.c;
+  }
+}
+function chk(el){
+  const b=el.querySelector('.cbox'),t=el.querySelector('.ctext');
+  b.classList.toggle('on');t.classList.toggle('done');
+}
+function go(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('show'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('show');
+  btn.classList.add('active');
+  window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
